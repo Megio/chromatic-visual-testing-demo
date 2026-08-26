@@ -59,10 +59,10 @@ npm run build-storybook  # static build in storybook-static/
 
 1. Create a branch: `git checkout -b demo/cascading-font-size-regression`.
 2. In `src/design-system/Button/Button.css`, bump the `font-size` in **all
-   three** size
-   modifiers (`--small`, `--medium`, `--large`) by a couple of pixels — a
-   plausible "let's improve readability" tweak that quietly widens every
-   button's computed size, regardless of which size variant is used.
+   three** size modifiers (`--small`, `--medium`, `--large`) by a couple of
+   pixels — a plausible "let's improve readability" tweak that quietly
+   widens every button's computed size, regardless of which size variant is
+   used.
 3. Commit, push, open a PR against `main`.
 4. The `UI Tests` check goes to "changes found": it finds visual diffs on
    all 4 `Button` stories *and*, in cascade, on both `Header` stories and
