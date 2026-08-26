@@ -32,3 +32,8 @@ jobs:
           # Without this, Chromatic auto-accepts changes on baseline builds
           # and only surfaces new/changed snapshots for review on PRs.
           onlyChanged: true
+          # Default is true, which means this job always exits 0 even when
+          # visual changes are pending review — the PR check stays green.
+          # We want the job itself to fail so it can be a required status
+          # check that blocks merging until changes are accepted/denied.
+          exitZeroOnChanges: false
