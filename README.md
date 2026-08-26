@@ -11,10 +11,17 @@ an unintentional visual change to a shared component.
 - Chromatic takes a screenshot of every Storybook story on each push.
 - If a PR changes how `Button` renders (e.g. a different `font-size` that
   widens the computed padding), Chromatic detects the diff **across every
-  impacted story** (Button itself, Header, Page) and sets the PR status
-  check to "changes found": the PR stays blocked until someone **accepts**
-  (new baseline) or **denies** (code needs fixing) the change from the
-  Chromatic UI.
+  impacted story** (Button itself, Header, Page) and its **`UI Tests`**
+  GitHub check goes to "changes found": the PR stays blocked until someone
+  **accepts** (new baseline) or **denies** (code needs fixing) the change
+  from the Chromatic UI — `UI Tests` updates live the moment you do, no CI
+  re-run needed.
+- `UI Tests` is a check posted directly by Chromatic's GitHub app
+  integration, separate from the `chromatic` Actions job — that's what
+  branch protection should require (see below). `autoAcceptChanges: main`
+  (in `.github/workflows/chromatic.yml`) keeps direct pushes to `main`
+  (e.g. merge commits) from also requiring a second manual review, since
+  the PR was already reviewed before merging.
 
 ## Local setup
 
@@ -48,20 +55,23 @@ npm run build-storybook  # static build in storybook-static/
 
 ## Reproducing the demo (a PR that breaks the UI)
 
-1. Create a branch: `git checkout -b demo/font-size-regression`.
-2. In `src/stories/button.css`, inside the `.storybook-button--medium`
-   class, change `font-size: 14px;` to `font-size: 18px;` — an "innocent"
-   tweak that quietly widens the button's computed padding.
+1. Create a branch: `git checkout -b demo/cascading-font-size-regression`.
+2. In `src/stories/button.css`, bump the `font-size` in **all three** size
+   modifiers (`--small`, `--medium`, `--large`) by a couple of pixels — a
+   plausible "let's improve readability" tweak that quietly widens every
+   button's computed size, regardless of which size variant is used.
 3. Commit, push, open a PR against `main`.
-4. The "Chromatic - Visual Tests" check runs and finds visual diffs on
-   every `Button` story and, in cascade, on `Header` (which uses `Button`
-   in `small` size) — showing the blast radius on a shared component.
+4. The `UI Tests` check goes to "changes found": it finds visual diffs on
+   all 4 `Button` stories *and*, in cascade, on both `Header` stories and
+   both `Page` stories (they always render `Button` with `size="small"`, so
+   the `--small` change reaches them too) — 8/8 snapshots changed, showing
+   the full blast radius of touching a shared component.
 5. Open the Chromatic build link from the PR: you'll see a before/after
    split view for every changed snapshot, with **Accept** / **Deny**
    buttons.
-   - **Deny** → the PR stays blocked, fix the CSS.
-   - **Accept** → the new snapshots become the baseline, the check passes
-     and the PR is mergeable.
+   - **Deny** → `UI Tests` stays red, the PR stays blocked, fix the CSS.
+   - **Accept** → the new snapshots become the baseline and `UI Tests`
+     turns green immediately — no re-run needed, the PR is mergeable.
 
 ## Project structure
 
