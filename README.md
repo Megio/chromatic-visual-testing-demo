@@ -1,70 +1,70 @@
 # Chromatic Visual Testing Demo
 
-Piccolo progetto dimostrativo per mostrare come [Chromatic](https://www.chromatic.com/)
-si integra nella CI/CD di un design system per bloccare i merge quando una PR
-introduce una modifica visiva involontaria a un componente condiviso.
+Small demo project showing how [Chromatic](https://www.chromatic.com/) plugs
+into a design system's CI/CD pipeline to block merges when a PR introduces
+an unintentional visual change to a shared component.
 
-## Il concetto
+## The idea
 
-- `src/stories/Button.tsx` è un componente di "design system".
-- `src/stories/Header.tsx` e `src/stories/Page.tsx` lo **riusano**.
-- Chromatic fa uno screenshot di ogni story di Storybook a ogni push.
-- Se una PR cambia l'aspetto renderizzato di `Button` (es. un `font-size`
-  diverso che allarga il padding calcolato), Chromatic rileva il diff **su
-  tutte le story impattate** (Button stesso, Header, Page) e mette lo status
-  check della PR in stato "changes found": la PR resta bloccata finché
-  qualcuno non **approva** (nuova baseline) o **rifiuta** (va corretto il
-  codice) la modifica dalla UI di Chromatic.
+- `src/stories/Button.tsx` is a "design system" component.
+- `src/stories/Header.tsx` and `src/stories/Page.tsx` **reuse** it.
+- Chromatic takes a screenshot of every Storybook story on each push.
+- If a PR changes how `Button` renders (e.g. a different `font-size` that
+  widens the computed padding), Chromatic detects the diff **across every
+  impacted story** (Button itself, Header, Page) and sets the PR status
+  check to "changes found": the PR stays blocked until someone **accepts**
+  (new baseline) or **denies** (code needs fixing) the change from the
+  Chromatic UI.
 
-## Setup locale
+## Local setup
 
 ```bash
 npm ci
-npm run storybook        # Storybook in dev su http://localhost:6006
-npm run build-storybook  # build statica in storybook-static/
+npm run storybook        # Storybook dev server at http://localhost:6006
+npm run build-storybook  # static build in storybook-static/
 ```
 
-## Collegare Chromatic (una tantum)
+## Connecting Chromatic (one-time setup)
 
-1. Crea un repo su GitHub e pusha questo progetto.
-2. Vai su [chromatic.com](https://www.chromatic.com/), fai login con GitHub
-   e collega il repo. Il piano free include 5.000 snapshot/mese, sufficienti
-   per questa demo.
-3. Copia il `project token` che Chromatic ti mostra.
-4. Nel repo GitHub: **Settings → Secrets and variables → Actions** → crea il
-   secret `CHROMATIC_PROJECT_TOKEN` con quel valore.
-5. Push su `main`: la prima run stabilisce la **baseline** (tutte le story
-   correnti diventano il riferimento "corretto").
-6. In Chromatic, sotto **Manage → Tests**, attiva l'opzione che richiede
-   revisione UI prima del merge (di default Chromatic già blocca lo status
-   check GitHub finché le modifiche non sono accettate o rifiutate).
-7. Su GitHub: **Settings → Branches** → aggiungi una regola di protezione su
-   `main` che richiede il check `Chromatic - Visual Tests / chromatic` come
-   obbligatorio prima del merge.
+1. Create a GitHub repo and push this project.
+2. Go to [chromatic.com](https://www.chromatic.com/), sign in with GitHub
+   and link the repo. The free plan includes 5,000 snapshots/month, more
+   than enough for this demo.
+3. Copy the `project token` Chromatic shows you.
+4. In the GitHub repo: **Settings → Secrets and variables → Actions** →
+   create the secret `CHROMATIC_PROJECT_TOKEN` with that value.
+5. Push to `main`: the first run establishes the **baseline** (every
+   current story becomes the "correct" reference).
+6. In Chromatic, under **Manage → Tests**, make sure UI review is required
+   before merging (by default Chromatic already blocks the GitHub status
+   check until changes are accepted or denied).
+7. On GitHub: **Settings → Branches** → add a branch protection rule on
+   `main` that requires the `Chromatic - Visual Tests / chromatic` check
+   before merging.
 
-## Riprodurre la demo (PR che rompe la UI)
+## Reproducing the demo (a PR that breaks the UI)
 
-1. Crea un branch: `git checkout -b demo/font-size-regression`.
-2. In `src/stories/button.css`, nella classe `.storybook-button--medium`,
-   cambia `font-size: 14px;` in `font-size: 18px;` — una modifica
-   "innocente" che però allarga il padding calcolato del bottone.
-3. Commit, push, apri una PR verso `main`.
-4. Il check "Chromatic - Visual Tests" parte e trova diff visivi su tutte
-   le story di `Button` e, a cascata, su `Header` (che usa `Button` in modo
-   `small`) — mostrando l'impatto su un componente condiviso.
-5. Apri il link al build Chromatic dalla PR: vedrai lo split-view
-   before/after per ogni snapshot cambiato, con i pulsanti **Accept** /
-   **Deny**.
-   - **Deny** → la PR resta bloccata, si corregge il CSS.
-   - **Accept** → i nuovi snapshot diventano la baseline, il check passa e
-     la PR è mergiabile.
+1. Create a branch: `git checkout -b demo/font-size-regression`.
+2. In `src/stories/button.css`, inside the `.storybook-button--medium`
+   class, change `font-size: 14px;` to `font-size: 18px;` — an "innocent"
+   tweak that quietly widens the button's computed padding.
+3. Commit, push, open a PR against `main`.
+4. The "Chromatic - Visual Tests" check runs and finds visual diffs on
+   every `Button` story and, in cascade, on `Header` (which uses `Button`
+   in `small` size) — showing the blast radius on a shared component.
+5. Open the Chromatic build link from the PR: you'll see a before/after
+   split view for every changed snapshot, with **Accept** / **Deny**
+   buttons.
+   - **Deny** → the PR stays blocked, fix the CSS.
+   - **Accept** → the new snapshots become the baseline, the check passes
+     and the PR is mergeable.
 
-## Struttura del progetto
+## Project structure
 
-- `src/stories/Button.tsx` — componente "design system"
-- `src/stories/Header.tsx` — utilizzo del componente in un contesto reale
-- `src/stories/Page.tsx` — composizione di più componenti
-- `.storybook/` — configurazione Storybook, con l'addon
-  `@chromatic-com/storybook` già abilitato
-- `.github/workflows/chromatic.yml` — pipeline CI che pubblica gli snapshot
-  a ogni push/PR
+- `src/stories/Button.tsx` — "design system" component
+- `src/stories/Header.tsx` — usage of the component in a real context
+- `src/stories/Page.tsx` — composition of multiple components
+- `.storybook/` — Storybook configuration, with the
+  `@chromatic-com/storybook` addon already enabled
+- `.github/workflows/chromatic.yml` — CI pipeline that publishes snapshots
+  on every push/PR
