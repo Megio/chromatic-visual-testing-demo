@@ -35,12 +35,16 @@ npm run build-storybook  # static build in storybook-static/
    create the secret `CHROMATIC_PROJECT_TOKEN` with that value.
 5. Push to `main`: the first run establishes the **baseline** (every
    current story becomes the "correct" reference).
-6. In Chromatic, under **Manage → Tests**, make sure UI review is required
-   before merging (by default Chromatic already blocks the GitHub status
-   check until changes are accepted or denied).
+6. Open a PR at least once so Chromatic has reported status checks on this
+   repo (see below) — GitHub only lets you pick a check as "required" once
+   it has shown up at least once.
 7. On GitHub: **Settings → Branches** → add a branch protection rule on
-   `main` that requires the `Chromatic - Visual Tests / chromatic` check
-   before merging.
+   `main` that requires the **`UI Tests`** check. This is the check
+   Chromatic's GitHub app posts directly on the PR — unlike the raw
+   `chromatic` Actions job (whose pass/fail is fixed once the run
+   finishes), `UI Tests` updates live the moment you Accept/Deny in the
+   Chromatic UI, with no need to re-run the workflow. Optionally also
+   require the `chromatic` job check to catch real build/publish failures.
 
 ## Reproducing the demo (a PR that breaks the UI)
 

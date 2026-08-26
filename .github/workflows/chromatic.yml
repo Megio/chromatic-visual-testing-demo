@@ -32,11 +32,14 @@ jobs:
           # Without this, Chromatic auto-accepts changes on baseline builds
           # and only surfaces new/changed snapshots for review on PRs.
           onlyChanged: true
-          # Default is true, which means this job always exits 0 even when
-          # visual changes are pending review — the PR check stays green.
-          # We want the job itself to fail so it can be a required status
-          # check that blocks merging until changes are accepted/denied.
-          exitZeroOnChanges: false
+          # Chromatic also posts its own "UI Tests" / "UI Review" checks on
+          # the PR (via the GitHub app integration), separate from this
+          # Actions job. Those are what should be required in branch
+          # protection: unlike this job's own pass/fail (fixed once the run
+          # finishes), "UI Tests" updates live when you Accept/Deny in the
+          # Chromatic UI, with no need to re-run the workflow. Leaving
+          # exitZeroOnChanges at its default (true) keeps this job free to
+          # only fail on real build/publish errors.
           # A merged PR was already reviewed before merging, so builds on
           # main become the new baseline automatically instead of also
           # blocking direct pushes to main on a second manual review.
