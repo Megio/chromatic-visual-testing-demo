@@ -18,13 +18,13 @@
 }
 .storybook-button--small {
   padding: 10px 16px;
-  font-size: 22px;
+  font-size: 18px;
 }
 .storybook-button--medium {
   padding: 11px 20px;
-  font-size: 26px;
+  font-size: 20px;
 }
 .storybook-button--large {
   padding: 12px 24px;
-  font-size: 30px;
+  font-size: 22px;
 }
