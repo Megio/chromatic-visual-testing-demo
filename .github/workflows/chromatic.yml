@@ -37,3 +37,7 @@ jobs:
           # We want the job itself to fail so it can be a required status
           # check that blocks merging until changes are accepted/denied.
           exitZeroOnChanges: false
+          # A merged PR was already reviewed before merging, so builds on
+          # main become the new baseline automatically instead of also
+          # blocking direct pushes to main on a second manual review.
+          autoAcceptChanges: main
